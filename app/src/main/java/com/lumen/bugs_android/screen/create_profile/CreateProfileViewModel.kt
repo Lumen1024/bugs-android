@@ -6,7 +6,6 @@ import com.lumen.bugs_android.model.Difficulty
 import com.lumen.bugs_android.model.Gender
 import com.lumen.bugs_android.model.Profile
 import com.lumen.bugs_android.model.Zodiac
-import com.lumen.bugs_android.repository.CurrentProfileRepository
 import com.lumen.bugs_android.repository.ProfileRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +37,6 @@ sealed class CreateProfileAction {
 
 class CreateProfileViewModel(
     private val profileRepository: ProfileRepository,
-    private val currentProfileRepository: CurrentProfileRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CreateProfileState())
     val state = _state.asStateFlow()
@@ -74,7 +72,7 @@ class CreateProfileViewModel(
                 }
             }
             CreateProfileAction.OnContinueButtonClick -> viewModelScope.launch {
-                createdProfile?.let { currentProfileRepository.selectProfile(it) }
+                createdProfile?.let { profileRepository.selectProfile(it.id) }
             }
         }
     }

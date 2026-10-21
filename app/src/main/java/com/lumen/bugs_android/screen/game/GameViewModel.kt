@@ -4,8 +4,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lumen.bugs_android.model.Profile
-import com.lumen.bugs_android.repository.CurrentProfileRepository
 import com.lumen.bugs_android.repository.GameResultRepository
+import com.lumen.bugs_android.repository.ProfileRepository
 import com.lumen.bugs_android.repository.SettingsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,13 +65,13 @@ sealed class GameAction {
 
 class GameViewModel(
     private val settingsRepository: SettingsRepository,
-    private val currentProfileRepository: CurrentProfileRepository,
+    private val profileRepository: ProfileRepository,
     private val gameResultRepository: GameResultRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameState())
     val state = _state.asStateFlow()
 
-    val currentProfile: StateFlow<Profile?> = currentProfileRepository.currentProfile
+    val currentProfile: StateFlow<Profile?> = profileRepository.currentProfile
 
     private var roundJob: Job? = null
     private var movementJob: Job? = null
@@ -162,7 +162,7 @@ class GameViewModel(
     }
 
     private fun switchProfile() {
-        viewModelScope.launch { currentProfileRepository.clear() }
+        viewModelScope.launch { profileRepository.clearSelection() }
     }
 
     private fun hitBug(id: Long) {
