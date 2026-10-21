@@ -80,23 +80,15 @@ fun ProfileSelectScreen(
             style = MaterialTheme.typography.headlineSmall,
         )
 
-        if (profiles.isEmpty()) {
-            Text(
-                text = stringResource(R.string.profile_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(profiles, key = { it.id }) { profile ->
-                    ProfileRow(profile = profile, onClick = { onProfileSelected(profile) })
-                }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(profiles, key = { it.id }) { profile ->
+                ProfileRow(profile = profile, onClick = { onProfileSelected(profile) })
             }
         }
 

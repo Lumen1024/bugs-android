@@ -27,7 +27,4 @@ interface SettingsDao {
 
     @Upsert
     suspend fun upsert(settings: SettingsEntity)
-
-    @Query("DELETE FROM settings")
-    suspend fun clear()
 }
