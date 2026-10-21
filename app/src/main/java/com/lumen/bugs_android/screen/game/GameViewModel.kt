@@ -41,6 +41,7 @@ data class GameState(
     val caught: Map<BugType, Int> = emptyMap(),
     val misses: Int = 0,
     val resultSaved: Boolean = false,
+    val resultSaveFailed: Boolean = false,
 ) {
     val isIdle: Boolean get() = status == GameStatus.Idle
     val isPlaying: Boolean get() = status == GameStatus.Playing
@@ -75,6 +76,12 @@ class GameViewModel(
 
     private var roundJob: Job? = null
     private var movementJob: Job? = null
+
+    /**
+     * Идентификатор текущего раунда. Нужен, чтобы результат сохранения,
+     * вернувшийся после рестарта/выхода, не попал в состояние нового раунда.
+     */
+    private var roundId = 0
     private var nextBugId = 0L
 
     fun onAction(action: GameAction) {
@@ -92,6 +99,7 @@ class GameViewModel(
 
     private fun start() {
         cancelJobs()
+        roundId++
         _state.value = GameState(
             status = GameStatus.Playing,
             timeLeftSeconds = roundDuration(),
@@ -150,14 +158,29 @@ class GameViewModel(
     private fun saveResult() {
         val profile = currentProfile.value ?: return
         val score = _state.value.score
+        val difficulty = profile.difficulty
+        val round = roundId
         viewModelScope.launch {
-            gameResultRepository.saveResult(profile.id, score, profile.difficulty)
-                .onSuccess { _state.update { it.copy(resultSaved = true) } }
+            gameResultRepository.saveResult(profile.id, score, difficulty)
+                .onSuccess { applySaveResult(round) { it.copy(resultSaved = true) } }
+                .onFailure { applySaveResult(round) { it.copy(resultSaveFailed = true) } }
+        }
+    }
+
+    /**
+     * Применяет итог сохранения только к тому раунду, который его инициировал.
+     * Сохранение при этом не отменяется: иначе быстрый рестарт после конца раунда
+     * терял бы только что заработанный результат.
+     */
+    private fun applySaveResult(round: Int, transform: (GameState) -> GameState) {
+        _state.update { state ->
+            if (round == roundId && state.status == GameStatus.Finished) transform(state) else state
         }
     }
 
     private fun exit() {
         cancelJobs()
+        roundId++
         _state.value = GameState()
     }
 

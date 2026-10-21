@@ -105,6 +105,13 @@ private fun RoundOverOverlay(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        if (state.resultSaveFailed) {
+            Text(
+                text = stringResource(R.string.game_result_save_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         BugType.entries.forEach { type ->
             Text(
                 text = stringResource(

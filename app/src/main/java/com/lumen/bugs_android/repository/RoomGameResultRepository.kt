@@ -6,6 +6,7 @@ import com.lumen.bugs_android.data.local.GameResultEntity
 import com.lumen.bugs_android.model.Difficulty
 import com.lumen.bugs_android.model.GameRecord
 import com.lumen.bugs_android.model.Zodiac
+import com.lumen.bugs_android.util.runCatchingSuspend
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,18 +16,23 @@ import kotlinx.coroutines.flow.stateIn
 class RoomGameResultRepository(
     private val gameResultDao: GameResultDao,
     scope: CoroutineScope,
+    private val now: () -> Long = System::currentTimeMillis,
 ) : GameResultRepository {
     override val records: StateFlow<List<GameRecord>> = gameResultDao.observeRecords()
         .map { rows -> rows.map { it.toModel() } }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    override suspend fun saveResult(profileId: Long, score: Int, difficulty: Difficulty): Result<Unit> = runCatching {
+    override suspend fun saveResult(
+        profileId: Long,
+        score: Int,
+        difficulty: Difficulty,
+    ): Result<Unit> = runCatchingSuspend {
         gameResultDao.insert(
             GameResultEntity(
                 profileId = profileId,
                 score = score,
                 difficulty = difficulty.name,
-                finishedAt = System.currentTimeMillis(),
+                finishedAt = now(),
             ),
         )
     }

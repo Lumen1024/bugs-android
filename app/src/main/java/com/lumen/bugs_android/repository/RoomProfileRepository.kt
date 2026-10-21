@@ -8,6 +8,7 @@ import com.lumen.bugs_android.model.Difficulty
 import com.lumen.bugs_android.model.Gender
 import com.lumen.bugs_android.model.Profile
 import com.lumen.bugs_android.model.Zodiac
+import com.lumen.bugs_android.util.runCatchingSuspend
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,7 +52,7 @@ class RoomProfileRepository(
         }
     }
 
-    override suspend fun createProfile(profile: Profile): Result<Profile> = runCatching {
+    override suspend fun createProfile(profile: Profile): Result<Profile> = runCatchingSuspend {
         require(profile.name.isNotBlank()) { "Profile name must not be blank" }
         val id = profileDao.insert(profile.toEntity())
         profile.copy(id = id)

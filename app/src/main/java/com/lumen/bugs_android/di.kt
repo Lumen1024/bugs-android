@@ -35,15 +35,16 @@ val appModule = module {
             .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
+
     single { get<BugsDatabase>().profileDao() }
     single { get<BugsDatabase>().settingsDao() }
     single { get<BugsDatabase>().sessionDao() }
+    single { get<BugsDatabase>().gameResultDao() }
 
     single<CoroutineScope> { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
 
     single<SettingsRepository> { RoomSettingsRepository(get(), get()) }
     single<ProfileRepository> { RoomProfileRepository(get(), get(), get()) }
-    single { get<BugsDatabase>().gameResultDao() }
     single<GameResultRepository> { RoomGameResultRepository(get(), get()) }
 
     viewModelOf(::CreateProfileViewModel)
