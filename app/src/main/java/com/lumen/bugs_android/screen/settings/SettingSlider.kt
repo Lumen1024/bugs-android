@@ -14,15 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.lumen.bugs_android.model.GameSettingSpec
 
 @Composable
 fun SettingSlider(
     label: String,
     value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
     valueText: (Float) -> String,
     onValueChange: (Float) -> Unit,
-    spec: GameSettingSpec,
     modifier: Modifier = Modifier,
 ) {
     var sliderValue by remember(value) { mutableFloatStateOf(value) }
@@ -44,8 +44,8 @@ fun SettingSlider(
             value = sliderValue,
             onValueChange = { sliderValue = it },
             onValueChangeFinished = { onValueChange(sliderValue) },
-            valueRange = spec.range,
-            steps = spec.valueCount - 2,
+            valueRange = valueRange,
+            steps = steps,
         )
     }
 }

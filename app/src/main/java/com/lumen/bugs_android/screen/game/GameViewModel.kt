@@ -77,10 +77,6 @@ class GameViewModel(
     private var roundJob: Job? = null
     private var movementJob: Job? = null
 
-    /**
-     * Идентификатор текущего раунда. Нужен, чтобы результат сохранения,
-     * вернувшийся после рестарта/выхода, не попал в состояние нового раунда.
-     */
     private var roundId = 0
     private var nextBugId = 0L
 
@@ -167,11 +163,6 @@ class GameViewModel(
         }
     }
 
-    /**
-     * Применяет итог сохранения только к тому раунду, который его инициировал.
-     * Сохранение при этом не отменяется: иначе быстрый рестарт после конца раунда
-     * терял бы только что заработанный результат.
-     */
     private fun applySaveResult(round: Int, transform: (GameState) -> GameState) {
         _state.update { state ->
             if (round == roundId && state.status == GameStatus.Finished) transform(state) else state

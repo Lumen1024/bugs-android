@@ -14,9 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.bugs_android.R
 import com.lumen.bugs_android.model.GameSettings
-import com.lumen.bugs_android.model.GameSettingsSpecs
 import org.koin.androidx.compose.koinViewModel
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -28,7 +26,7 @@ fun SettingsScreenRoot(
 
     SettingsScreen(
         settings = settings,
-        onAction = viewModel::onAction,
+        onUpdate = viewModel::update,
         modifier = modifier,
     )
 }
@@ -36,7 +34,7 @@ fun SettingsScreenRoot(
 @Composable
 fun SettingsScreen(
     settings: GameSettings,
-    onAction: (SettingsScreenAction) -> Unit,
+    onUpdate: ((GameSettings) -> GameSettings) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -49,30 +47,34 @@ fun SettingsScreen(
         SettingSlider(
             label = stringResource(R.string.setting_game_speed),
             value = settings.gameSpeed,
-            valueText = { String.format(Locale.US, "%.1f×", it) },
-            onValueChange = { onAction(SettingsScreenAction.OnGameSpeedChange(it)) },
-            spec = GameSettingsSpecs.gameSpeed,
+            valueRange = 0.5f..2f,
+            steps = 14,
+            valueText = { "%.1f×".format(it) },
+            onValueChange = { value -> onUpdate { it.copy(gameSpeed = value) } },
         )
         SettingSlider(
             label = stringResource(R.string.setting_max_bugs),
             value = settings.maxBugsCount.toFloat(),
-            valueText = { String.format(Locale.US, "%d шт", it.roundToInt()) },
-            onValueChange = { onAction(SettingsScreenAction.OnMaxBugsCountChange(it.roundToInt())) },
-            spec = GameSettingsSpecs.maxBugsCount,
+            valueRange = 1f..50f,
+            steps = 48,
+            valueText = { "${it.roundToInt()} шт" },
+            onValueChange = { value -> onUpdate { it.copy(maxBugsCount = value.roundToInt()) } },
         )
         SettingSlider(
             label = stringResource(R.string.setting_bonus_interval),
             value = settings.bonusIntervalSeconds.toFloat(),
-            valueText = { String.format(Locale.US, "%d с", it.roundToInt()) },
-            onValueChange = { onAction(SettingsScreenAction.OnBonusIntervalChange(it.roundToInt())) },
-            spec = GameSettingsSpecs.bonusIntervalSeconds,
+            valueRange = 1f..30f,
+            steps = 28,
+            valueText = { "${it.roundToInt()} с" },
+            onValueChange = { value -> onUpdate { it.copy(bonusIntervalSeconds = value.roundToInt()) } },
         )
         SettingSlider(
             label = stringResource(R.string.setting_round_duration),
             value = settings.roundDurationSeconds.toFloat(),
-            valueText = { String.format(Locale.US, "%d с", it.roundToInt()) },
-            onValueChange = { onAction(SettingsScreenAction.OnRoundDurationChange(it.roundToInt())) },
-            spec = GameSettingsSpecs.roundDurationSeconds,
+            valueRange = 15f..300f,
+            steps = 56,
+            valueText = { "${it.roundToInt()} с" },
+            onValueChange = { value -> onUpdate { it.copy(roundDurationSeconds = value.roundToInt()) } },
         )
     }
 }
