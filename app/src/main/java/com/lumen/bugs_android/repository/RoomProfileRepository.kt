@@ -9,41 +9,47 @@ import com.lumen.bugs_android.model.Gender
 import com.lumen.bugs_android.model.Profile
 import com.lumen.bugs_android.model.Zodiac
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class RoomProfileRepository(
     private val profileDao: ProfileDao,
     private val sessionDao: SessionDao,
     scope: CoroutineScope,
 ) : ProfileRepository {
-    private val snapshot: StateFlow<ProfilesSnapshot?> = combine(
-        profileDao.observeAll().map { list -> list.map { it.toModel() } },
-        sessionDao.observe(),
-    ) { profiles, session ->
-        ProfilesSnapshot(
-            profiles = profiles,
-            profile = profiles.firstOrNull { it.id == session?.profileId },
-        )
+    private val _profiles = MutableStateFlow<List<Profile>>(emptyList())
+    private val _currentProfile = MutableStateFlow<Profile?>(null)
+    private val _isLoaded = MutableStateFlow(false)
+
+    override val profiles: StateFlow<List<Profile>> = _profiles.asStateFlow()
+    override val currentProfile: StateFlow<Profile?> = _currentProfile.asStateFlow()
+    override val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
+
+    init {
+        scope.launch {
+            combine(
+                profileDao.observeAll().map { list -> list.map { it.toModel() } },
+                sessionDao.observe(),
+            ) { profiles, session ->
+                ProfilesSnapshot(
+                    profiles = profiles,
+                    profile = profiles.firstOrNull { it.id == session?.profileId },
+                )
+            }
+                .catch { emit(ProfilesSnapshot(profiles = emptyList(), profile = null)) }
+                .collect { snapshot ->
+                    _profiles.value = snapshot.profiles
+                    _currentProfile.value = snapshot.profile
+                    _isLoaded.value = true
+                }
+        }
     }
-        .catch { emit(ProfilesSnapshot(profiles = emptyList(), profile = null)) }
-        .stateIn(scope, SharingStarted.Eagerly, null)
-
-    override val profiles: StateFlow<List<Profile>> = snapshot
-        .map { it?.profiles.orEmpty() }
-        .stateIn(scope, SharingStarted.Eagerly, emptyList())
-
-    override val currentProfile: StateFlow<Profile?> = snapshot
-        .map { it?.profile }
-        .stateIn(scope, SharingStarted.Eagerly, null)
-
-    override val isLoaded: StateFlow<Boolean> = snapshot
-        .map { it != null }
-        .stateIn(scope, SharingStarted.Eagerly, false)
 
     override suspend fun createProfile(profile: Profile): Result<Profile> = runCatching {
         require(profile.name.isNotBlank()) { "Profile name must not be blank" }
