@@ -10,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,8 @@ import com.lumen.bugs_android.screen.profile.ProfileSelectScreenRoot
 import com.lumen.bugs_android.screen.records.RecordsScreenRoot
 import com.lumen.bugs_android.screen.rules.RulesScreenRoot
 import com.lumen.bugs_android.screen.settings.SettingsScreenRoot
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 
@@ -71,6 +74,11 @@ private fun MainTabs(
         pageCount = { BottomTab.entries.size },
     )
     val scope = rememberCoroutineScope()
+    val isRoundActive by remember(gameViewModel) {
+        gameViewModel.state
+            .map { it.isPlaying || it.isPaused }
+            .distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = false)
 
     fun selectTab(tab: BottomTab) {
         scope.launch { pagerState.animateScrollToPage(tab.ordinal) }
@@ -89,6 +97,7 @@ private fun MainTabs(
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
+            userScrollEnabled = !isRoundActive,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
