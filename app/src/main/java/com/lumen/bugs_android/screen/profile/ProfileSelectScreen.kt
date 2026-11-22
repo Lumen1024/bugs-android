@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.bugs_android.R
 import com.lumen.bugs_android.model.Profile
 import com.lumen.bugs_android.screen.create_profile.CreateProfileScreenRoot
+import com.lumen.bugs_android.screen.create_profile.CreateProfileViewModel
 import com.lumen.bugs_android.screen.create_profile.ZodiacImage
 import org.koin.androidx.compose.koinViewModel
 
@@ -37,12 +38,14 @@ import org.koin.androidx.compose.koinViewModel
 fun ProfileSelectScreenRoot(
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = koinViewModel(),
+    createProfileViewModel: CreateProfileViewModel = koinViewModel(),
 ) {
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     var isCreateFormShown by rememberSaveable { mutableStateOf(false) }
 
     if (isCreateFormShown || profiles.isEmpty()) {
         CreateProfileScreenRoot(
+            viewModel = createProfileViewModel,
             onContinue = { isCreateFormShown = false },
             modifier = modifier,
         )
@@ -50,7 +53,10 @@ fun ProfileSelectScreenRoot(
         ProfileSelectScreen(
             profiles = profiles,
             onProfileSelected = viewModel::onProfileSelected,
-            onCreateNew = { isCreateFormShown = true },
+            onCreateNew = {
+                createProfileViewModel.reset()
+                isCreateFormShown = true
+            },
             modifier = modifier,
         )
     }
