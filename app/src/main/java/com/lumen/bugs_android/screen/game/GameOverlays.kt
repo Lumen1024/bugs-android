@@ -95,6 +95,10 @@ private fun RoundOverOverlay(
             text = stringResource(R.string.game_score, state.score),
             style = MaterialTheme.typography.titleMedium,
         )
+        Text(
+            text = stringResource(R.string.game_hits, state.hits),
+            style = MaterialTheme.typography.bodyMedium,
+        )
         if (state.resultSaved && playerName != null) {
             Text(
                 text = stringResource(R.string.game_result_saved, playerName),
