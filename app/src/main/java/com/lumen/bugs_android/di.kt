@@ -2,6 +2,8 @@ package com.lumen.bugs_android
 
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.lumen.bugs_android.audio.AndroidSoundPlayer
+import com.lumen.bugs_android.audio.SoundPlayer
 import com.lumen.bugs_android.data.local.BugsDatabase
 import com.lumen.bugs_android.repository.GameResultRepository
 import com.lumen.bugs_android.repository.ProfileRepository
@@ -48,6 +50,7 @@ val appModule = module {
     single<GameResultRepository> { RoomGameResultRepository(get(), get()) }
 
     single<TiltSource> { AndroidTiltSource(androidContext()) }
+    single<SoundPlayer> { AndroidSoundPlayer(androidContext()) }
 
     viewModelOf(::CreateProfileViewModel)
     viewModelOf(::ProfileViewModel)
