@@ -197,7 +197,7 @@ class GameViewModel(
         val speed = BUG_MIN_SPEED + Random.nextFloat() * (BUG_MAX_SPEED - BUG_MIN_SPEED)
         return Bug(
             id = nextBugId++,
-            type = BugType.entries.random(),
+            type = BugType.random(),
             position = Offset(Random.nextFloat(), Random.nextFloat()),
             velocity = Offset(cos(angle) * speed, sin(angle) * speed),
         )

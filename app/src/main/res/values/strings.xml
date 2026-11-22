@@ -31,7 +31,7 @@
     <!-- Типы жуков -->
     <string name="bug_common">Обычные</string>
     <string name="bug_fast">Быстрые</string>
-    <string name="bug_fat">Толстые</string>
+    <string name="bug_rare">Редкие</string>
     <string name="game_pause">Пауза</string>
     <string name="game_resume">Продолжить</string>
     <string name="game_round_over">Раунд окончен</string>
