@@ -170,7 +170,7 @@ class GameViewModel(
         _state.update { state ->
             val hit = state.bugs.firstOrNull { it.id == id } ?: return@update state
             state.copy(
-                score = state.score + hit.type.points,
+                score = state.score + hit.points,
                 caught = state.caught + (hit.type to (state.caught[hit.type] ?: 0) + 1),
                 bugs = state.bugs.filterNot { it.id == id } + createBug(),
             )

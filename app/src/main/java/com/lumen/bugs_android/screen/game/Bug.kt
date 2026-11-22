@@ -1,5 +1,6 @@
 package com.lumen.bugs_android.screen.game
 
+import androidx.annotation.DrawableRes
 import androidx.compose.ui.geometry.Offset
 
 data class Bug(
@@ -7,6 +8,9 @@ data class Bug(
     val type: BugType,
     val position: Offset,
     val velocity: Offset,
+    val sizeFactor: Float = type.sizeFactor,
+    val points: Int = type.points,
+    @DrawableRes val iconRes: Int = type.iconRes,
 ) {
     fun advance(dt: Float, speedMultiplier: Float): Bug {
         var vx = velocity.x

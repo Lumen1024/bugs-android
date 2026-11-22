@@ -2,7 +2,6 @@ package com.lumen.bugs_android.screen.game
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.ui.graphics.Color
 import com.lumen.bugs_android.R
 import kotlin.random.Random
 
@@ -12,7 +11,6 @@ enum class BugType(
     val sizeFactor: Float,
     val spawnWeight: Int,
     @DrawableRes val iconRes: Int,
-    val color: Color,
     @StringRes val labelRes: Int,
 ) {
     Common(
@@ -21,7 +19,6 @@ enum class BugType(
         sizeFactor = 1.0f,
         spawnWeight = 6,
         iconRes = R.drawable.bug_common,
-        color = Color(0xFF4E342E),
         labelRes = R.string.bug_common,
     ),
     Fast(
@@ -30,7 +27,6 @@ enum class BugType(
         sizeFactor = 0.85f,
         spawnWeight = 3,
         iconRes = R.drawable.bug_fast,
-        color = Color(0xFF0277BD),
         labelRes = R.string.bug_fast,
     ),
     Rare(
@@ -39,7 +35,6 @@ enum class BugType(
         sizeFactor = 0.7f,
         spawnWeight = 1,
         iconRes = R.drawable.bug_rare,
-        color = Color(0xFFB8860B),
         labelRes = R.string.bug_rare,
     );
 
