@@ -14,6 +14,8 @@ import com.lumen.bugs_android.screen.game.GameViewModel
 import com.lumen.bugs_android.screen.profile.ProfileViewModel
 import com.lumen.bugs_android.screen.records.RecordsViewModel
 import com.lumen.bugs_android.screen.settings.SettingsScreenViewModel
+import com.lumen.bugs_android.sensor.AndroidTiltSource
+import com.lumen.bugs_android.sensor.TiltSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +46,8 @@ val appModule = module {
     single<SettingsRepository> { RoomSettingsRepository(get(), get()) }
     single<ProfileRepository> { RoomProfileRepository(get(), get(), get()) }
     single<GameResultRepository> { RoomGameResultRepository(get(), get()) }
+
+    single<TiltSource> { AndroidTiltSource(androidContext()) }
 
     viewModelOf(::CreateProfileViewModel)
     viewModelOf(::ProfileViewModel)
