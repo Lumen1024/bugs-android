@@ -79,9 +79,9 @@ private fun MainTabs(
         pageCount = { BottomTab.entries.size },
     )
     val scope = rememberCoroutineScope()
-    val isRoundActive by remember(gameViewModel) {
+    val isPlaying by remember(gameViewModel) {
         gameViewModel.state
-            .map { it.isPlaying || it.isPaused }
+            .map { it.isPlaying }
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
 
@@ -116,7 +116,7 @@ private fun MainTabs(
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
-            userScrollEnabled = !isRoundActive,
+            userScrollEnabled = !isPlaying,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
