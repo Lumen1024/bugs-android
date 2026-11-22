@@ -9,11 +9,15 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.bugs_android.navigation.AppBottomBar
 import com.lumen.bugs_android.navigation.BottomTab
@@ -80,6 +84,17 @@ private fun MainTabs(
             .map { it.isPlaying || it.isPaused }
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
+
+    val processLifecycle = ProcessLifecycleOwner.get().lifecycle
+    DisposableEffect(processLifecycle, gameViewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                gameViewModel.onAction(GameAction.OnPause)
+            }
+        }
+        processLifecycle.addObserver(observer)
+        onDispose { processLifecycle.removeObserver(observer) }
+    }
 
     fun selectTab(tab: BottomTab) {
         if (tab != BottomTab.Game && gameViewModel.state.value.isPlaying) {
