@@ -3,6 +3,7 @@ package com.lumen.bugs_android.screen.game
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.lumen.bugs_android.audio.SoundPlayer
 import com.lumen.bugs_android.model.Profile
 import com.lumen.bugs_android.repository.GameResultRepository
 import com.lumen.bugs_android.repository.ProfileRepository
@@ -73,6 +74,7 @@ class GameViewModel(
     private val settingsRepository: SettingsRepository,
     private val profileRepository: ProfileRepository,
     private val gameResultRepository: GameResultRepository,
+    private val soundPlayer: SoundPlayer,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameState())
     val state = _state.asStateFlow()
@@ -241,6 +243,7 @@ class GameViewModel(
         if (_state.value.status != GameStatus.Playing) return
         if (_state.value.bonus == null) return
         bonusLifetimeJob?.cancel()
+        soundPlayer.playScream()
         _state.update { it.copy(bonus = null) }
     }
 
