@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.bugs_android.navigation.AppBottomBar
 import com.lumen.bugs_android.navigation.BottomTab
 import com.lumen.bugs_android.screen.authors.AuthorsScreenRoot
+import com.lumen.bugs_android.screen.game.GameAction
 import com.lumen.bugs_android.screen.game.GameScreenRoot
 import com.lumen.bugs_android.screen.game.GameViewModel
 import com.lumen.bugs_android.screen.profile.ProfileSelectScreenRoot
@@ -81,6 +82,9 @@ private fun MainTabs(
     }.collectAsStateWithLifecycle(initialValue = false)
 
     fun selectTab(tab: BottomTab) {
+        if (tab != BottomTab.Game && gameViewModel.state.value.isPlaying) {
+            gameViewModel.onAction(GameAction.OnPause)
+        }
         scope.launch { pagerState.animateScrollToPage(tab.ordinal) }
     }
 
