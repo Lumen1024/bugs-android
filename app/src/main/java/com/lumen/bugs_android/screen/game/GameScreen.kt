@@ -51,8 +51,10 @@ fun GameScreen(
         ) {
             GameField(
                 bugs = state.bugs,
+                bonus = state.bonus,
                 enabled = state.isPlaying,
                 onBugHit = { onAction(GameAction.OnBugHit(it)) },
+                onBonusHit = { onAction(GameAction.OnBonusHit) },
                 onMiss = { onAction(GameAction.OnMiss) },
                 modifier = Modifier.fillMaxSize(),
             )

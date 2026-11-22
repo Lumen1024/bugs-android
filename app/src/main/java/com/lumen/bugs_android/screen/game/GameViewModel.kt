@@ -20,11 +20,14 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 private const val FRAME_DELAY_MS = 16L
 private const val BUG_MIN_SPEED = 0.08f
 private const val BUG_MAX_SPEED = 0.20f
 private const val MISS_PENALTY = 1
+private const val BONUS_INTERVAL_SECONDS = 15
+private const val BONUS_LIFETIME_SECONDS = 5
 
 enum class GameStatus {
     Idle,
@@ -38,6 +41,7 @@ data class GameState(
     val score: Int = 0,
     val timeLeftSeconds: Int = 0,
     val bugs: List<Bug> = emptyList(),
+    val bonus: Bonus? = null,
     val caught: Map<BugType, Int> = emptyMap(),
     val misses: Int = 0,
     val resultSaved: Boolean = false,
@@ -61,6 +65,7 @@ sealed class GameAction {
     data object OnExit : GameAction()
     data object OnSwitchProfile : GameAction()
     data class OnBugHit(val bugId: Long) : GameAction()
+    data object OnBonusHit : GameAction()
     data object OnMiss : GameAction()
 }
 
@@ -76,6 +81,8 @@ class GameViewModel(
 
     private var roundJob: Job? = null
     private var movementJob: Job? = null
+    private var bonusJob: Job? = null
+    private var bonusLifetimeJob: Job? = null
 
     private var roundId = 0
     private var nextBugId = 0L
@@ -89,6 +96,7 @@ class GameViewModel(
             GameAction.OnExit -> exit()
             GameAction.OnSwitchProfile -> switchProfile()
             is GameAction.OnBugHit -> hitBug(action.bugId)
+            GameAction.OnBonusHit -> hitBonus()
             GameAction.OnMiss -> miss()
         }
     }
@@ -103,6 +111,7 @@ class GameViewModel(
         )
         startRoundTimer()
         startMovement()
+        startBonusLoop()
     }
 
     private fun startRoundTimer() {
@@ -131,10 +140,41 @@ class GameViewModel(
         }
     }
 
+    private fun startBonusLoop() {
+        bonusJob?.cancel()
+        bonusJob = viewModelScope.launch {
+            while (true) {
+                delay(BONUS_INTERVAL_SECONDS.seconds)
+                spawnBonus()
+            }
+        }
+    }
+
+    private fun spawnBonus() {
+        if (_state.value.status != GameStatus.Playing) return
+        _state.update { it.copy(bonus = Bonus(position = randomBonusPosition())) }
+        startBonusLifetime()
+    }
+
+    private fun startBonusLifetime() {
+        bonusLifetimeJob?.cancel()
+        bonusLifetimeJob = viewModelScope.launch {
+            delay(BONUS_LIFETIME_SECONDS.seconds)
+            _state.update { it.copy(bonus = null) }
+        }
+    }
+
+    private fun randomBonusPosition(): Offset = Offset(
+        Random.nextFloat().coerceIn(0.08f, 0.92f),
+        Random.nextFloat().coerceIn(0.08f, 0.92f),
+    )
+
     private fun pause() {
         if (_state.value.status != GameStatus.Playing) return
         roundJob?.cancel()
         movementJob?.cancel()
+        bonusJob?.cancel()
+        bonusLifetimeJob?.cancel()
         _state.update { it.copy(status = GameStatus.Paused) }
     }
 
@@ -143,11 +183,17 @@ class GameViewModel(
         _state.update { it.copy(status = GameStatus.Playing) }
         startRoundTimer()
         startMovement()
+        startBonusLoop()
+        if (_state.value.bonus != null) {
+            startBonusLifetime()
+        }
     }
 
     private fun finishRound() {
         movementJob?.cancel()
-        _state.update { it.copy(status = GameStatus.Finished) }
+        bonusJob?.cancel()
+        bonusLifetimeJob?.cancel()
+        _state.update { it.copy(status = GameStatus.Finished, bonus = null) }
         saveResult()
     }
 
@@ -191,6 +237,13 @@ class GameViewModel(
         }
     }
 
+    private fun hitBonus() {
+        if (_state.value.status != GameStatus.Playing) return
+        if (_state.value.bonus == null) return
+        bonusLifetimeJob?.cancel()
+        _state.update { it.copy(bonus = null) }
+    }
+
     private fun miss() {
         if (_state.value.status != GameStatus.Playing) return
         _state.update {
@@ -222,6 +275,8 @@ class GameViewModel(
     private fun cancelJobs() {
         roundJob?.cancel()
         movementJob?.cancel()
+        bonusJob?.cancel()
+        bonusLifetimeJob?.cancel()
     }
 
     override fun onCleared() {
