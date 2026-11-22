@@ -1,14 +1,17 @@
 package com.lumen.bugs_android
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lumen.bugs_android.navigation.AppBottomBar
@@ -28,15 +31,32 @@ fun MainScreen(
     viewModel: MainViewModel = koinViewModel(),
 ) {
     val currentProfile by viewModel.currentProfile.collectAsStateWithLifecycle()
+    val isLoaded by viewModel.isLoaded.collectAsStateWithLifecycle()
 
-    if (currentProfile == null) {
-        ProfileSelectScreenRoot(
+    when {
+        !isLoaded -> LoadingScreen(
             modifier = modifier
                 .fillMaxSize()
                 .safeDrawingPadding(),
         )
-    } else {
-        MainTabs(modifier = modifier)
+
+        currentProfile == null -> ProfileSelectScreenRoot(
+            modifier = modifier
+                .fillMaxSize()
+                .safeDrawingPadding(),
+        )
+
+        else -> MainTabs(modifier = modifier)
+    }
+}
+
+@Composable
+private fun LoadingScreen(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        CircularProgressIndicator()
     }
 }
 

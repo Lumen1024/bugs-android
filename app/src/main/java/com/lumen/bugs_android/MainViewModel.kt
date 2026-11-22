@@ -9,4 +9,5 @@ class MainViewModel(
     profileRepository: ProfileRepository,
 ) : ViewModel() {
     val currentProfile: StateFlow<Profile?> = profileRepository.currentProfile
+    val isLoaded: StateFlow<Boolean> = profileRepository.isLoaded
 }

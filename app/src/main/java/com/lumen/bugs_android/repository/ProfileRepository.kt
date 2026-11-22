@@ -16,6 +16,9 @@ interface ProfileRepository {
     /** Профиль, выбранный в текущей сессии, либо `null`, если выбор сброшен. */
     val currentProfile: StateFlow<Profile?>
 
+    /** `true`, когда профили и сессия впервые прочитаны из хранилища. */
+    val isLoaded: StateFlow<Boolean>
+
     suspend fun createProfile(profile: Profile): Result<Profile>
 
     /** Выбирает текущим профиль с указанным [id]. */
